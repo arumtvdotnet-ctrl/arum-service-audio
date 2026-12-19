@@ -21,18 +21,17 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Build Debug APK
+      - name: Install Gradle 8.9 & Build APK
         run: |
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --no-daemon
+          set -e
+          if [ ! -f ./gradlew ]; then
+            curl -sSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+            unzip -q /tmp/gradle.zip -d /tmp/gradle
+            export PATH="/tmp/gradle/gradle-8.9/bin:$PATH"
+            gradle assembleDebug --no-daemon --stacktrace
           else
-            gradle assembleDebug --no-daemon
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
           fi
 
       - name: Upload APK Artifact
